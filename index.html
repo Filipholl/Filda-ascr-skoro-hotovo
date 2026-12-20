@@ -13,10 +13,10 @@
         extend: {
           colors: {
             ascr: {
-              red: '#C8102E',
-              yellow: '#FCD116',
-              dark: '#070C17',
-              panel: '#0F172A'
+              red: '#E31E24',
+              yellow: '#FFF200',
+              dark: '#0F172A',
+              panel: '#1E293B'
             }
           }
         }
@@ -34,23 +34,18 @@
 
   <style>
     * { -webkit-tap-highlight-color: transparent; }
-    body {
-      background:
-        radial-gradient(circle at 12% 8%, rgba(200, 16, 46, 0.18), transparent 36%),
-        radial-gradient(circle at 88% 14%, rgba(252, 209, 22, 0.10), transparent 32%),
-        #070C17;
-      color: #F8FAFC;
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-    }
-    .glass-card {
-      background: linear-gradient(180deg, rgba(15, 23, 42, 0.92), rgba(9, 15, 30, 0.95));
-      backdrop-filter: blur(14px);
-      border: 1px solid rgba(148, 163, 184, 0.16);
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
-    }
+    body { background: #0B1120; color: #F8FAFC; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
     .hold-btn { position: relative; overflow: hidden; user-select: none; -webkit-user-select: none; touch-action: none; }
-    .hold-progress { position: absolute; left: 0; top: 0; bottom: 0; width: 0%; background: rgba(252, 209, 22, 0.35); pointer-events: none; }
-    .leaflet-container { background: #0F172A; border-radius: 0.9rem; z-index: 1; }
+    .hold-progress { position: absolute; left: 0; top: 0; bottom: 0; width: 0%; background: rgba(255, 242, 0, 0.35); pointer-events: none; }
+    .leaflet-container { background: #1E293B; border-radius: 0.75rem; z-index: 1; }
+    .addr-dropdown {
+      position: absolute; left: 0; right: 0; top: 100%; z-index: 60;
+      background: #0f172a; border: 1px solid #475569; border-radius: 0.75rem;
+      max-height: 220px; overflow-y: auto; box-shadow: 0 12px 28px rgba(0,0,0,0.65);
+    }
+    .addr-item { padding: 0.55rem 0.75rem; font-size: 0.78rem; cursor: pointer; border-bottom: 1px solid #1e293b; color: #e2e8f0; }
+    .addr-item:last-child { border-bottom: none; }
+    .addr-item:hover { background: #1e293b; color: #FFF200; }
     @media print {
       body { background: #ffffff !important; color: #000000 !important; }
       .no-print { display: none !important; }
@@ -62,48 +57,72 @@
 </head>
 <body class="min-h-screen flex flex-col">
 
+  <!-- ŠABLONA OFICIÁLNÍHO LOGA ASČR PRAHA-ZÁPAD -->
+  <template id="ascr-logo-tpl">
+    <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" class="w-full h-full">
+      <defs>
+        <path id="topArc" d="M 28,100 A 72,72 0 1,1 172,100" />
+        <path id="botArc" d="M 18,102 A 82,82 0 0,0 182,102" />
+      </defs>
+      <!-- Žlutý vnější kruh s červeným lemem -->
+      <circle cx="100" cy="100" r="96" fill="#FFF200" stroke="#E31E24" stroke-width="5"/>
+      <!-- Horní text -->
+      <text fill="#E31E24" font-family="Arial, Helvetica, sans-serif" font-weight="800" font-size="16.5" letter-spacing="0.8">
+        <textPath href="#topArc" startOffset="50%" text-anchor="middle">ZÁCHRANNÁ SLUŽBA ASČR</textPath>
+      </text>
+      <!-- Spodní text -->
+      <text fill="#E31E24" font-family="Arial, Helvetica, sans-serif" font-weight="800" font-size="16.5" letter-spacing="1.2">
+        <textPath href="#botArc" startOffset="50%" text-anchor="middle">PRAHA - ZÁPAD</textPath>
+      </text>
+      <!-- Červený vnitřní kruh -->
+      <circle cx="100" cy="100" r="61" fill="#E31E24"/>
+      <!-- Žlutý kříž -->
+      <rect x="82" y="55" width="36" height="90" fill="#FFF200"/>
+      <rect x="55" y="82" width="90" height="36" fill="#FFF200"/>
+      <!-- Stylizované červené patkové S -->
+      <text x="100" y="129" text-anchor="middle" fill="#E31E24" font-family="Georgia, 'Times New Roman', serif" font-weight="bold" font-size="82">S</text>
+    </svg>
+  </template>
+
   <!-- ================= LOGIN OBRAZOVKA ================= -->
   <div id="view-login" class="min-h-screen flex items-center justify-center p-4 no-print">
-    <div class="w-full max-w-md glass-card rounded-3xl p-7">
-      <div class="flex flex-col items-center mb-6">
-        <svg class="w-16 h-16 mb-2.5 drop-shadow-[0_8px_20px_rgba(200,16,46,0.45)]" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
-          <circle cx="50" cy="50" r="46" fill="#FCD116" stroke="#C8102E" stroke-width="5"/>
-          <rect x="38" y="16" width="24" height="68" rx="4" fill="#C8102E"/>
-          <rect x="16" y="38" width="68" height="24" rx="4" fill="#C8102E"/>
-          <text x="50" y="58" text-anchor="middle" fill="#FFFFFF" font-family="Arial, sans-serif" font-weight="900" font-size="26">S</text>
-        </svg>
-        <span class="text-[10px] font-extrabold uppercase tracking-[0.22em] text-ascr-yellow/90 mb-1">DRNR • Praha-západ</span>
+    <div class="w-full max-w-md bg-slate-900/95 border border-slate-700/80 rounded-2xl p-6 shadow-2xl">
+      <div class="flex flex-col items-center mb-5">
+        <div class="w-24 h-24 mb-2 drop-shadow-xl js-logo"></div>
         <h1 class="text-xl font-extrabold tracking-tight text-white">ASČR Praha-západ • MDT</h1>
-        <p class="text-xs text-slate-400">Přihlášení do dispečerského terminálu</p>
+        <p class="text-xs text-slate-400">Přihlášení do terminálu</p>
       </div>
 
-      <div class="grid grid-cols-2 gap-2 bg-slate-950/90 p-1 rounded-2xl border border-slate-800 mb-4">
-        <button id="role-btn-crew" type="button" onclick="setLoginRole('crew')" class="py-2.5 rounded-xl text-sm font-bold transition bg-gradient-to-r from-ascr-red to-red-700 text-white shadow">
+      <!-- Přepínač role -->
+      <div class="grid grid-cols-2 gap-2 bg-slate-950 p-1 rounded-xl border border-slate-800 mb-4">
+        <button id="role-btn-crew" type="button" onclick="setLoginRole('crew')" class="py-2.5 rounded-lg text-sm font-bold transition bg-ascr-red text-white shadow">
           🚑 Posádka
         </button>
-        <button id="role-btn-dispatch" type="button" onclick="setLoginRole('dispatch')" class="py-2.5 rounded-xl text-sm font-bold transition text-slate-400 hover:text-white">
+        <button id="role-btn-dispatch" type="button" onclick="setLoginRole('dispatch')" class="py-2.5 rounded-lg text-sm font-bold transition text-slate-400 hover:text-white">
           🖥️ Dispečink
         </button>
       </div>
 
+      <!-- Formulář -->
       <form id="login-form" onsubmit="handleLogin(event)" class="space-y-3">
         <div>
           <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Uživatelské jméno</label>
           <input id="lgn-user" type="text" autocomplete="username" required placeholder="Zadejte uživatelské jméno"
-            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950/90 border border-slate-700/90 text-white placeholder-slate-500 focus:outline-none focus:border-ascr-yellow" />
+            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white placeholder-slate-500 focus:outline-none focus:border-ascr-red" />
         </div>
         <div>
           <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Heslo</label>
           <input id="lgn-pass" type="password" autocomplete="current-password" required placeholder="Zadejte heslo"
-            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950/90 border border-slate-700/90 text-white placeholder-slate-500 focus:outline-none focus:border-ascr-yellow" />
+            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white placeholder-slate-500 focus:outline-none focus:border-ascr-red" />
         </div>
-        <div id="lgn-error" class="hidden text-xs text-red-300 bg-red-950/70 border border-red-800 rounded-xl px-3 py-2"></div>
-        <button type="submit" class="w-full py-3 rounded-xl bg-gradient-to-r from-ascr-red to-red-700 hover:brightness-110 active:scale-[0.99] transition font-extrabold text-white shadow-lg">
+        <div id="lgn-error" class="hidden text-xs text-red-400 bg-red-950/60 border border-red-800 rounded-lg px-3 py-2"></div>
+        <button type="submit" class="w-full py-3 rounded-xl bg-ascr-red hover:bg-red-700 active:scale-[0.99] transition font-bold text-white shadow-lg">
           Přihlásit se do systému
         </button>
       </form>
 
-      <div class="mt-5 pt-4 border-t border-slate-800/80 text-center">
+      <!-- Živé hodiny dole na přihlášení -->
+      <div class="mt-5 pt-4 border-t border-slate-800 text-center">
         <div id="lgn-date" class="text-xs font-medium text-slate-300">-- • --. --. ----</div>
         <div id="lgn-time" class="text-xl font-mono font-extrabold text-ascr-yellow tracking-wider mt-0.5">--:--:--</div>
         <div id="cloud-status-login" class="text-[10px] text-slate-500 mt-1.5">Připojování k cloudu…</div>
@@ -113,43 +132,42 @@
 
   <!-- ================= HLAVNÍ APLIKACE ================= -->
   <div id="view-app" class="hidden min-h-screen flex flex-col">
-    <header class="no-print sticky top-0 z-30 glass-card border-x-0 border-t-0 px-3 py-2.5 flex items-center justify-between gap-2">
-      <div class="flex items-center gap-2.5 min-w-0">
-        <svg class="w-9 h-9 shrink-0" viewBox="0 0 100 100">
-          <circle cx="50" cy="50" r="46" fill="#FCD116" stroke="#C8102E" stroke-width="5"/>
-          <rect x="38" y="16" width="24" height="68" rx="4" fill="#C8102E"/>
-          <rect x="16" y="38" width="68" height="24" rx="4" fill="#C8102E"/>
-          <text x="50" y="58" text-anchor="middle" fill="#FFF" font-weight="900" font-size="26">S</text>
-        </svg>
+    <!-- Horní lišta -->
+    <header class="no-print sticky top-0 z-30 bg-slate-900/95 backdrop-blur border-b border-slate-800 px-3 py-2 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2 min-w-0">
+        <div class="w-10 h-10 shrink-0 js-logo"></div>
         <div class="min-w-0">
           <div id="hdr-title" class="text-sm font-extrabold text-white truncate">ASČR Praha-západ • MDT</div>
           <div id="hdr-sub" class="text-[11px] text-slate-400 truncate">—</div>
         </div>
       </div>
       <div class="flex items-center gap-1.5 shrink-0">
-        <span id="hdr-cloud-badge" class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold bg-slate-900/90 text-slate-200 border border-slate-700/80">
+        <span id="hdr-cloud-badge" class="hidden sm:inline-flex items-center gap-1 px-2 py-1 rounded-full text-[10px] font-bold bg-slate-800 text-slate-300 border border-slate-700">
           <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span> Cloud
         </span>
-        <button id="hdr-gps-btn" type="button" onclick="forceGpsUpdate()" class="hidden px-2.5 py-1 rounded-lg text-[10px] font-bold bg-slate-900 border border-slate-700 text-slate-300">
+        <button id="hdr-gps-btn" type="button" onclick="forceGpsUpdate()" class="hidden px-2 py-1 rounded-lg text-[10px] font-bold bg-slate-800 border border-slate-700 text-slate-300">
           GPS
         </button>
-        <button type="button" onclick="toggleSound()" id="hdr-sound-btn" class="px-2 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs" title="Zvuk">
+        <button type="button" onclick="toggleSound()" id="hdr-sound-btn" class="px-2 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-xs" title="Zvuk">
           🔊
         </button>
         <span id="hdr-clock" class="hidden md:inline font-mono text-xs text-ascr-yellow font-bold px-2"></span>
-        <button type="button" onclick="logout()" class="px-2.5 py-1.5 rounded-lg bg-red-950/80 hover:bg-red-900 border border-red-800 text-red-200 text-xs font-bold">
+        <button type="button" onclick="logout()" class="px-2.5 py-1.5 rounded-lg bg-red-950/70 hover:bg-red-900 border border-red-800 text-red-200 text-xs font-bold">
           Odhlásit
         </button>
       </div>
     </header>
 
-    <nav id="app-nav" class="no-print bg-slate-950/80 border-b border-slate-800/80 px-2 py-1.5 flex gap-1.5 overflow-x-auto"></nav>
-    <main id="app-content" class="flex-1 p-3 sm:p-4 max-w-6xl w-full mx-auto pb-20"></main>
+    <!-- Navigace záložek -->
+    <nav id="app-nav" class="no-print bg-slate-900 border-b border-slate-800 px-2 py-1.5 flex gap-1.5 overflow-x-auto"></nav>
+
+    <!-- Obsah -->
+    <main id="app-content" class="flex-1 p-3 max-w-6xl w-full mx-auto pb-20"></main>
   </div>
 
   <!-- ================= MODAL: TACHOMETR ================= -->
   <div id="modal-odo" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 no-print">
-    <div class="w-full max-w-sm glass-card rounded-3xl p-5">
+    <div class="w-full max-w-sm bg-slate-900 border border-slate-700 rounded-2xl p-5 shadow-2xl">
       <h3 class="text-base font-extrabold text-white mb-1">Zadání stavu tachometru</h3>
       <p id="odo-phase-label" class="text-xs text-ascr-yellow font-semibold mb-3"></p>
       <label class="block text-xs text-slate-400 mb-1">Aktuální stav km na tachometru</label>
@@ -164,94 +182,96 @@
 
   <!-- ================= MODAL: NOVÁ JÍZDA ================= -->
   <div id="modal-job" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 no-print overflow-y-auto">
-    <div class="w-full max-w-xl glass-card rounded-3xl p-5 sm:p-6 my-6">
-      <div class="flex items-center justify-between mb-4">
-        <div>
-          <span class="text-[10px] font-extrabold uppercase tracking-widest text-ascr-yellow">Dispečerský pokyn</span>
-          <h3 class="text-lg font-extrabold text-white">Nová zakázka / jízda</h3>
-        </div>
-        <button type="button" onclick="closeJobModal()" class="text-slate-400 hover:text-white text-2xl leading-none">&times;</button>
+    <div class="w-full max-w-lg bg-slate-900 border border-slate-700 rounded-2xl p-5 shadow-2xl my-6">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-base font-extrabold text-white">Nová zakázka / jízda</h3>
+        <button type="button" onclick="closeJobModal()" class="text-slate-400 hover:text-white text-xl leading-none">&times;</button>
       </div>
 
-      <form onsubmit="submitNewJob(event)" class="space-y-3.5 text-sm">
-        <!-- Typ trasy: Z domova / Z nemocnice / Jiný -->
-        <div>
-          <label class="block text-xs font-bold text-slate-300 mb-1.5">Směr / typ jízdy</label>
-          <div class="grid grid-cols-3 gap-2">
-            <button type="button" id="route-home" onclick="setRouteMode('home')" class="py-2 px-2 rounded-xl text-xs font-extrabold border bg-ascr-yellow text-slate-950 border-ascr-yellow">
-              🏠 Z domova
-            </button>
-            <button type="button" id="route-hospital" onclick="setRouteMode('hospital')" class="py-2 px-2 rounded-xl text-xs font-extrabold border bg-slate-950 text-slate-300 border-slate-700">
-              🏥 Z nemocnice
-            </button>
-            <button type="button" id="route-custom" onclick="setRouteMode('custom')" class="py-2 px-2 rounded-xl text-xs font-extrabold border bg-slate-950 text-slate-300 border-slate-700">
-              📍 Vlastní / GPS
-            </button>
-          </div>
+      <!-- Rychlý přepínač směru -->
+      <div class="grid grid-cols-3 gap-1.5 bg-slate-950 p-1 rounded-xl border border-slate-800 mb-3 text-[11px] font-bold">
+        <button type="button" onclick="setJobDirection('to_hospital')" id="dir-to-hosp" class="py-2 rounded-lg bg-ascr-red text-white transition">🏠 → 🏥 Do nemocnice</button>
+        <button type="button" onclick="setJobDirection('to_home')" id="dir-to-home" class="py-2 rounded-lg text-slate-400 hover:text-white transition">🏥 → 🏠 Z nemocnice domů</button>
+        <button type="button" onclick="swapFromTo()" class="py-2 rounded-lg text-ascr-yellow hover:bg-slate-800 transition">⇄ Prohodit</button>
+      </div>
+
+      <form onsubmit="submitNewJob(event)" class="space-y-3 text-sm">
+        <div id="job-car-wrap">
+          <label class="block text-xs text-slate-400 mb-1">Přiřadit posádce / vozu</label>
+          <select id="job-car" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white"></select>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <div id="job-car-wrap">
-            <label class="block text-xs text-slate-400 mb-1">Přiřadit vozu</label>
-            <select id="job-car" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white"></select>
-          </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label class="block text-xs text-slate-400 mb-1">Pacient (iniciály / kód)</label>
             <input id="job-patient" type="text" required placeholder="např. J. N. (r. 1954)" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white" />
           </div>
           <div>
-            <label class="block text-xs text-slate-400 mb-1">Priorita / režim</label>
+            <label class="block text-xs text-slate-400 mb-1">Priorita / typ</label>
             <select id="job-priority" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white">
-              <option value="Převoz">Běžný převoz</option>
+              <option value="Převoz do nemocnice">Převoz do nemocnice</option>
+              <option value="Propuštění domů">Propuštění z nemocnice domů</option>
               <option value="Urgentní">Urgentní převoz</option>
               <option value="Dialýza">Dialýza / opakovaný</option>
-              <option value="Domů">Odvoz domů</option>
             </select>
           </div>
         </div>
 
         <!-- ODKUD -->
-        <div class="bg-slate-950/70 border border-slate-800 rounded-2xl p-3 space-y-2">
-          <div class="flex items-center justify-between">
-            <label class="text-xs font-bold text-ascr-yellow">ODKUD (místo vyzvednutí)</label>
-            <button type="button" onclick="fillJobFromGps()" class="px-2 py-0.5 rounded-lg bg-slate-800 border border-slate-600 text-[10px] font-bold text-ascr-yellow">📍 Z GPS</button>
+        <div class="relative">
+          <label class="block text-xs text-slate-400 mb-1">Odkud (místo vyzvednutí)</label>
+          <select id="job-from-hospital" onchange="onHospitalSelect('from')" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white mb-1.5 text-xs"></select>
+          <div class="flex gap-2 relative">
+            <input id="job-from" type="text" required autocomplete="off"
+              oninput="handleAddressInput(this, 'drop-from')"
+              placeholder="Začni psát ulici nebo obec…"
+              class="flex-1 px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white" />
+            <button type="button" onclick="fillJobFromGps()" class="px-2.5 py-2 rounded-xl bg-slate-800 border border-slate-600 text-xs font-bold text-ascr-yellow whitespace-nowrap">📍 GPS</button>
           </div>
-          <select id="job-from-hospital" onchange="syncRouteFields()" class="hidden w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white text-xs"></select>
-          <input id="job-from" type="text" required placeholder="Adresa bydliště (ulice, č. p., obec)" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white" />
+          <div id="drop-from" class="addr-dropdown hidden"></div>
         </div>
 
         <!-- KAM -->
-        <div class="bg-slate-950/70 border border-slate-800 rounded-2xl p-3 space-y-2">
-          <label class="block text-xs font-bold text-emerald-400">KAM (cíl transportu)</label>
-          <select id="job-to-hospital" onchange="syncRouteFields()" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white text-xs"></select>
-          <select id="job-dept" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white text-xs">
-            <option value="">Oddělení: neuvedeno / příjem</option>
-            <option value="Urgentní příjem">Urgentní příjem</option>
-            <option value="Interna / JIP">Interna / JIP</option>
-            <option value="Chirurgie / Traumatologie">Chirurgie / Traumatologie</option>
-            <option value="Kardiologie">Kardiologie</option>
-            <option value="Neurologie">Neurologie</option>
-            <option value="Rehabilitace / LDN">Rehabilitace / LDN</option>
-            <option value="Ambulance / Dialýza">Ambulance / Dialýza</option>
-          </select>
-          <input id="job-to" type="text" placeholder="Zadejte cílovou adresu (např. domů)" class="hidden w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white" />
+        <div class="relative">
+          <label class="block text-xs text-slate-400 mb-1">Kam (cíl)</label>
+          <select id="job-to-hospital" onchange="onHospitalSelect('to')" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white mb-1.5 text-xs"></select>
+          <div class="relative">
+            <input id="job-to" type="text" required autocomplete="off"
+              oninput="handleAddressInput(this, 'drop-to')"
+              placeholder="Začni psát ulici nebo obec…"
+              class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white" />
+          </div>
+          <div id="drop-to" class="addr-dropdown hidden"></div>
         </div>
 
         <div>
           <label class="block text-xs text-slate-400 mb-1">Poznámka pro posádku</label>
-          <textarea id="job-note" rows="2" placeholder="Sedačka / nosítka / schodolez / kyslík / patro…" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white"></textarea>
+          <textarea id="job-note" rows="2" placeholder="Sedačka / nosítka / kyslík / patro / telefon…" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white"></textarea>
         </div>
+
         <div class="flex gap-2 pt-1">
           <button type="button" onclick="closeJobModal()" class="flex-1 py-2.5 rounded-xl bg-slate-800 text-slate-300 font-bold">Zrušit</button>
-          <button type="submit" class="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-ascr-red to-red-700 hover:brightness-110 text-white font-extrabold shadow-lg">Vytvořit a odeslat</button>
+          <button type="submit" class="flex-1 py-2.5 rounded-xl bg-ascr-red hover:bg-red-700 text-white font-bold">Vytvořit jízdu</button>
         </div>
       </form>
     </div>
   </div>
 
-  <div id="toast" class="hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-slate-900 border border-ascr-yellow/50 text-white text-xs font-bold shadow-2xl no-print"></div>
+  <!-- Toast upozornění -->
+  <div id="toast" class="hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-slate-800 border border-slate-600 text-white text-xs font-bold shadow-2xl no-print"></div>
 
   <script>
+    // =========================================================================
+    // 0. VYKRESLENÍ LOGA ASČR DO VŠECH PLACEHOLDERŮ
+    // =========================================================================
+    function renderLogos() {
+      const tpl = document.getElementById("ascr-logo-tpl");
+      if (!tpl) return;
+      document.querySelectorAll(".js-logo").forEach(el => {
+        if (!el.innerHTML.trim()) el.innerHTML = tpl.innerHTML;
+      });
+    }
+
     // =========================================================================
     // 1. FIREBASE KONFIGURACE A CLOUD SYNCHRONIZACE
     // =========================================================================
@@ -278,21 +298,22 @@
     }
 
     // =========================================================================
-    // 2. KONSTANTY, NEMOCNICE (VČETNĚ TŘEBOTOVA) A STAV
+    // 2. DATA, NEMOCNICE (VČETNĚ TŘEBOTOVA), STAV
     // =========================================================================
     const STORAGE_KEY = "ascr_mdt_state_v3";
     const HOLD_MS = 1500;
 
     const HOSPITALS = [
-      "Nemocnice Třebotov (LDN / rehabilitace)",
-      "FN Motol – Urgentní příjem",
-      "VFN Karlovo náměstí",
-      "ÚVN Střešovice",
-      "FTN Krč",
-      "FNKV Vinohrady",
-      "Nemocnice Na Homolce",
-      "Nemocnice Hořovice",
-      "Nemocnice Na Bulovce"
+      { value: "", label: "— Vyber nemocnici / nebo napiš adresu níže —" },
+      { value: "Nemocnice Třebotov, Na Špici 41, Třebotov", label: "Nemocnice Třebotov" },
+      { value: "FN Motol – Urgentní příjem, V Úvalu 84, Praha 5", label: "FN Motol – Urgentní příjem" },
+      { value: "VFN Karlovo náměstí, U Nemocnice 2, Praha 2", label: "VFN Karlovo náměstí" },
+      { value: "ÚVN Střešovice, U Vojenské nemocnice 1200, Praha 6", label: "ÚVN Střešovice" },
+      { value: "FTN Krč, Vídeňská 800, Praha 4", label: "FTN Krč" },
+      { value: "FNKV Vinohrady, Šrobárova 50, Praha 10", label: "FNKV Vinohrady" },
+      { value: "Nemocnice Na Homolce, Roentgenova 2, Praha 5", label: "Nemocnice Na Homolce" },
+      { value: "Nemocnice Hořovice, K Nemocnici 1106, Hořovice", label: "Nemocnice Hořovice" },
+      { value: "custom", label: "🏠 Vlastní adresa (domů / jinam)…" }
     ];
 
     const PHASES = [
@@ -342,12 +363,13 @@
     let loginRole = "crew";
     let session = null;
     let activeTab = "home";
-    let routeMode = "home";
     let soundEnabled = true;
     let gpsWatchId = null;
     let mapInstance = null;
     let mapMarkers = {};
     let pendingOdoAction = null;
+    let audioCtx = null;
+    let addrTimer = null;
 
     function loadLocalState() {
       try {
@@ -392,44 +414,87 @@
             return;
           }
           const prevJobCount = (state.jobs || []).length;
+          const prevChatCount = (state.chat || []).length;
           isApplyingRemote = true;
           state = Object.assign(defaultState(), remote);
           localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
           setCloudBadge(true, "Online synchronizováno");
           if (session) {
             if (state.jobs.length > prevJobCount && session.roleView === "crew") {
-              playBeep(880, 0.22);
+              playTone("alert");
               showToast("Nová jízda z dispečinku!");
+            } else if ((state.chat || []).length > prevChatCount) {
+              playTone("chat");
             }
             renderAll();
           }
-        } finally {
+        } catch (e) {} finally {
           isApplyingRemote = false;
         }
       }, () => setCloudBadge(false, "Offline / chyba pravidel"));
     }
 
     // =========================================================================
-    // 3. ZVUK, TOAST, HODINY
+    // 3. ZVUKOVÉ TÓNY (VŠE VYDÁVÁ TÓNY)
     // =========================================================================
-    function playBeep(freq = 660, dur = 0.15) {
+    function getAudioCtx() {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      return audioCtx;
+    }
+
+    function playBeep(freq = 660, dur = 0.12, type = "sine", vol = 0.15) {
       if (!soundEnabled) return;
       try {
-        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const ctx = getAudioCtx();
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
+        osc.type = type;
         osc.frequency.value = freq;
+        gain.gain.setValueAtTime(vol, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + dur);
         osc.connect(gain);
         gain.connect(ctx.destination);
         osc.start();
-        gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + dur);
         osc.stop(ctx.currentTime + dur);
       } catch (e) {}
+    }
+
+    function playTone(kind) {
+      if (!soundEnabled) return;
+      switch (kind) {
+        case "click":
+          playBeep(520, 0.05, "triangle", 0.08);
+          break;
+        case "login":
+          playBeep(523, 0.09); setTimeout(() => playBeep(659, 0.09), 95); setTimeout(() => playBeep(784, 0.16), 190);
+          break;
+        case "logout":
+          playBeep(659, 0.09); setTimeout(() => playBeep(440, 0.15), 100);
+          break;
+        case "confirm":
+          playBeep(660, 0.09); setTimeout(() => playBeep(880, 0.14), 95);
+          break;
+        case "alert":
+          playBeep(880, 0.14, "square", 0.12);
+          setTimeout(() => playBeep(660, 0.14, "square", 0.12), 160);
+          setTimeout(() => playBeep(880, 0.22, "square", 0.12), 320);
+          break;
+        case "chat":
+          playBeep(740, 0.07); setTimeout(() => playBeep(987, 0.1), 80);
+          break;
+        case "error":
+          playBeep(240, 0.22, "sawtooth", 0.12);
+          break;
+        default:
+          playBeep(600, 0.1);
+      }
     }
 
     function toggleSound() {
       soundEnabled = !soundEnabled;
       document.getElementById("hdr-sound-btn").textContent = soundEnabled ? "🔊" : "🔇";
+      if (soundEnabled) playTone("click");
     }
 
     let toastTimer = null;
@@ -446,28 +511,30 @@
       const days = ["Neděle", "Pondělí", "Úterý", "Středa", "Čtvrtek", "Pátek", "Sobota"];
       const d = String(now.getDate()).padStart(2, "0");
       const m = String(now.getMonth() + 1).padStart(2, "0");
+      const y = now.getFullYear();
       const timeStr = now.toLocaleTimeString("cs-CZ", { hour12: false });
       const lgnDate = document.getElementById("lgn-date");
       const lgnTime = document.getElementById("lgn-time");
       const hdrClock = document.getElementById("hdr-clock");
-      if (lgnDate) lgnDate.textContent = `${days[now.getDay()]} • ${d}. ${m}. ${now.getFullYear()}`;
+      if (lgnDate) lgnDate.textContent = `${days[now.getDay()]} • ${d}. ${m}. ${y}`;
       if (lgnTime) lgnTime.textContent = timeStr;
       if (hdrClock) hdrClock.textContent = timeStr;
     }
 
     // =========================================================================
-    // 4. PŘIHLÁŠENÍ A GPS
+    // 4. PŘIHLÁŠENÍ A ODHLÁŠENÍ
     // =========================================================================
     function setLoginRole(role) {
+      playTone("click");
       loginRole = role;
       const bCrew = document.getElementById("role-btn-crew");
       const bDisp = document.getElementById("role-btn-dispatch");
       if (role === "crew") {
-        bCrew.className = "py-2.5 rounded-xl text-sm font-bold transition bg-gradient-to-r from-ascr-red to-red-700 text-white shadow";
-        bDisp.className = "py-2.5 rounded-xl text-sm font-bold transition text-slate-400 hover:text-white";
+        bCrew.className = "py-2.5 rounded-lg text-sm font-bold transition bg-ascr-red text-white shadow";
+        bDisp.className = "py-2.5 rounded-lg text-sm font-bold transition text-slate-400 hover:text-white";
       } else {
-        bDisp.className = "py-2.5 rounded-xl text-sm font-bold transition bg-gradient-to-r from-ascr-red to-red-700 text-white shadow";
-        bCrew.className = "py-2.5 rounded-xl text-sm font-bold transition text-slate-400 hover:text-white";
+        bDisp.className = "py-2.5 rounded-lg text-sm font-bold transition bg-ascr-red text-white shadow";
+        bCrew.className = "py-2.5 rounded-lg text-sm font-bold transition text-slate-400 hover:text-white";
       }
     }
 
@@ -479,9 +546,17 @@
       err.classList.add("hidden");
 
       const found = (state.users || DEFAULT_USERS).find(x => x.user.toLowerCase() === u && x.pass === p);
-      if (!found) { err.textContent = "Neplatné uživatelské jméno nebo heslo."; err.classList.remove("hidden"); return; }
+      if (!found) {
+        playTone("error");
+        err.textContent = "Neplatné uživatelské jméno nebo heslo.";
+        err.classList.remove("hidden");
+        return;
+      }
       if (found.role !== "admin" && found.role !== "both" && found.role !== loginRole) {
-        err.textContent = "Tento účet nemá oprávnění pro vybranou roli."; err.classList.remove("hidden"); return;
+        playTone("error");
+        err.textContent = "Tento účet nemá oprávnění pro vybranou roli.";
+        err.classList.remove("hidden");
+        return;
       }
 
       const roleView = found.role === "admin" ? "admin" : loginRole;
@@ -492,7 +567,8 @@
       document.getElementById("view-app").classList.remove("hidden");
       document.getElementById("hdr-title").textContent =
         roleView === "admin" ? "Admin správa účtů" :
-        roleView === "dispatch" ? "Dispečink ZS ASČR" : `Posádka ${session.car}`;
+        roleView === "dispatch" ? "Dispečink ZS ASČR" :
+        `Posádka ${session.car}`;
       document.getElementById("hdr-sub").textContent = `${session.name} • ${session.station}`;
 
       if (roleView === "crew") {
@@ -501,12 +577,15 @@
       } else {
         document.getElementById("hdr-gps-btn").classList.add("hidden");
       }
-      playBeep(520, 0.12);
+
+      playTone("login");
+      renderLogos();
       renderAll();
     }
 
     function logout() {
-      if (gpsWatchId !== null && navigator.geolocation) { navigator.geolocation.clearWatch(gpsWatchId); gpsWatchId = null; }
+      playTone("logout");
+      stopGpsTracking();
       session = null;
       if (mapInstance) { mapInstance.remove(); mapInstance = null; mapMarkers = {}; }
       document.getElementById("view-app").classList.add("hidden");
@@ -514,58 +593,85 @@
       document.getElementById("lgn-pass").value = "";
     }
 
+    // =========================================================================
+    // 5. GPS SLEDOVÁNÍ
+    // =========================================================================
     function startGpsTracking() {
-      if (!navigator.geolocation) return;
-      if (gpsWatchId !== null) navigator.geolocation.clearWatch(gpsWatchId);
-      const btn = document.getElementById("hdr-gps-btn");
-      btn.textContent = "GPS ⏳";
+      if (!navigator.geolocation) {
+        document.getElementById("hdr-gps-btn").textContent = "GPS ❌";
+        return;
+      }
+      stopGpsTracking();
+      document.getElementById("hdr-gps-btn").textContent = "GPS ⏳";
       gpsWatchId = navigator.geolocation.watchPosition(
         (pos) => {
           if (!session || session.roleView !== "crew") return;
-          state.crewLocations[session.car] = {
+          const loc = {
             lat: pos.coords.latitude,
             lng: pos.coords.longitude,
             accuracy: Math.round(pos.coords.accuracy || 0),
             updatedAt: new Date().toLocaleTimeString("cs-CZ")
           };
-          btn.textContent = `GPS ✓ ${state.crewLocations[session.car].accuracy}m`;
-          btn.className = "px-2.5 py-1 rounded-lg text-[10px] font-bold bg-emerald-950 border border-emerald-700 text-emerald-300";
+          state.crewLocations = state.crewLocations || {};
+          state.crewLocations[session.car] = loc;
+          document.getElementById("hdr-gps-btn").textContent = `GPS ✓ ${loc.accuracy}m`;
+          document.getElementById("hdr-gps-btn").className = "px-2 py-1 rounded-lg text-[10px] font-bold bg-emerald-950 border border-emerald-700 text-emerald-300";
           saveState();
         },
         () => {
-          btn.textContent = "GPS vypnuto";
-          btn.className = "px-2.5 py-1 rounded-lg text-[10px] font-bold bg-red-950 border border-red-800 text-red-300";
+          document.getElementById("hdr-gps-btn").textContent = "GPS vypnuto";
+          document.getElementById("hdr-gps-btn").className = "px-2 py-1 rounded-lg text-[10px] font-bold bg-red-950 border border-red-800 text-red-300";
         },
         { enableHighAccuracy: true, maximumAge: 5000, timeout: 15000 }
       );
     }
 
-    function forceGpsUpdate() { startGpsTracking(); showToast("Obnovuji GPS polohu…"); }
+    function stopGpsTracking() {
+      if (gpsWatchId !== null && navigator.geolocation) {
+        navigator.geolocation.clearWatch(gpsWatchId);
+        gpsWatchId = null;
+      }
+    }
+
+    function forceGpsUpdate() {
+      playTone("click");
+      startGpsTracking();
+      showToast("Obnovuji GPS polohu…");
+    }
 
     // =========================================================================
-    // 5. 1,5s PODRŽENÍ TLAČÍTKA
+    // 6. 1,5s PODRŽENÍ TLAČÍTKA
     // =========================================================================
     function attachHold(btn, onComplete) {
       let timer = null, start = 0, raf = null;
       const bar = btn.querySelector(".hold-progress");
       const cancel = () => { clearTimeout(timer); cancelAnimationFrame(raf); if (bar) bar.style.width = "0%"; };
+
       btn.addEventListener("pointerdown", (e) => {
-        e.preventDefault(); cancel(); start = Date.now();
+        e.preventDefault();
+        playBeep(420, 0.04, "sine", 0.06);
+        cancel();
+        start = Date.now();
         const tick = () => {
           const pct = Math.min(100, ((Date.now() - start) / HOLD_MS) * 100);
           if (bar) bar.style.width = pct + "%";
           if (pct < 100) raf = requestAnimationFrame(tick);
         };
         raf = requestAnimationFrame(tick);
-        timer = setTimeout(() => { if (bar) bar.style.width = "0%"; playBeep(780, 0.16); onComplete(); }, HOLD_MS);
+        timer = setTimeout(() => {
+          if (bar) bar.style.width = "0%";
+          playTone("confirm");
+          onComplete();
+        }, HOLD_MS);
       });
       ["pointerup", "pointerleave", "pointercancel"].forEach(ev => btn.addEventListener(ev, cancel));
     }
 
     // =========================================================================
-    // 6. NAVIGACE A RENDEROVÁNÍ
+    // 7. NAVIGACE A RENDEROVÁNÍ
     // =========================================================================
     function switchTab(tab) {
+      playTone("click");
       activeTab = tab;
       if (mapInstance) { mapInstance.remove(); mapInstance = null; mapMarkers = {}; }
       renderAll();
@@ -573,31 +679,33 @@
 
     function renderNav() {
       const nav = document.getElementById("app-nav");
-      const tabs = session.roleView === "crew"
-        ? [
-            { id: "home", label: "🚑 Aktivní jízda" },
-            { id: "jobs", label: "📋 Přehled jízd" },
-            { id: "map", label: "🗺️ Mapa" },
-            { id: "stazka", label: "🖨️ Stazka SEVT" },
-            { id: "chat", label: "💬 Chat" },
-            { id: "contacts", label: "📞 Kontakty" }
-          ]
-        : session.roleView === "dispatch"
-          ? [
-              { id: "dispatch", label: "🖥️ Dispečink & Mapa" },
-              { id: "stazka", label: "🖨️ Stazky SEVT" },
-              { id: "chat", label: "💬 Chat" },
-              { id: "contacts", label: "📞 Kontakty" }
-            ]
-          : [
-              { id: "admin", label: "⚙️ Správa účtů" },
-              { id: "dispatch", label: "🖥️ Pohled dispečink" },
-              { id: "contacts", label: "📞 Kontakty" }
-            ];
-
+      let tabs = [];
+      if (session.roleView === "crew") {
+        tabs = [
+          { id: "home", label: "🚑 Aktivní jízda" },
+          { id: "jobs", label: "📋 Přehled jízd" },
+          { id: "map", label: "🗺️ Mapa" },
+          { id: "stazka", label: "🖨️ Stazka SEVT" },
+          { id: "chat", label: "💬 Chat" },
+          { id: "contacts", label: "📞 Kontakty" }
+        ];
+      } else if (session.roleView === "dispatch") {
+        tabs = [
+          { id: "dispatch", label: "🖥️ Dispečink & Mapa" },
+          { id: "stazka", label: "🖨️ Stazky SEVT" },
+          { id: "chat", label: "💬 Chat" },
+          { id: "contacts", label: "📞 Kontakty" }
+        ];
+      } else {
+        tabs = [
+          { id: "admin", label: "⚙️ Správa účtů" },
+          { id: "dispatch", label: "🖥️ Pohled dispečink" },
+          { id: "contacts", label: "📞 Kontakty" }
+        ];
+      }
       nav.innerHTML = tabs.map(t => `
         <button type="button" onclick="switchTab('${t.id}')"
-          class="px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition ${activeTab === t.id ? 'bg-gradient-to-r from-ascr-red to-red-700 text-white shadow' : 'bg-slate-900 text-slate-300 hover:bg-slate-800 border border-slate-800'}">
+          class="px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap transition ${activeTab === t.id ? 'bg-ascr-red text-white shadow' : 'bg-slate-800/80 text-slate-300 hover:bg-slate-700'}">
           ${t.label}
         </button>
       `).join("");
@@ -617,26 +725,21 @@
       else if (activeTab === "admin") renderAdmin(box);
     }
 
-    function routeBadge(mode) {
-      if (mode === "home") return `<span class="px-2 py-0.5 rounded-md bg-amber-500/20 text-ascr-yellow border border-amber-500/40 text-[10px] font-extrabold">🏠 Z domova</span>`;
-      if (mode === "hospital") return `<span class="px-2 py-0.5 rounded-md bg-sky-500/20 text-sky-300 border border-sky-500/40 text-[10px] font-extrabold">🏥 Z nemocnice</span>`;
-      return `<span class="px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 text-[10px] font-extrabold">📍 Vlastní / GPS</span>`;
-    }
-
+    // ---- POSÁDKA: AKTIVNÍ JÍZDA ----
     function renderCrewHome(box) {
       const myCar = session.car;
       const curStatus = state.carStatuses[myCar] || "volny";
       const activeJob = state.jobs.find(j => j.car === myCar && j.phase !== "done");
 
       let html = `
-        <div class="glass-card rounded-3xl p-4 mb-4">
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 mb-4">
           <div class="flex items-center justify-between mb-3">
             <h2 class="text-sm font-extrabold text-white">Status vozu ${myCar}</h2>
             <span class="text-[10px] text-ascr-yellow font-bold">Podrž 1,5 s pro změnu</span>
           </div>
           <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
             ${CAR_STATUSES.map(s => `
-              <button type="button" data-status="${s.key}" class="hold-btn js-status-btn py-3 px-2 rounded-xl text-xs font-bold border transition ${curStatus === s.key ? s.color + ' border-white text-white shadow-lg' : 'bg-slate-950/90 border-slate-700/80 text-slate-300'}">
+              <button type="button" data-status="${s.key}" class="hold-btn js-status-btn py-3 px-2 rounded-xl text-xs font-bold border transition ${curStatus === s.key ? s.color + ' border-white text-white shadow-lg' : 'bg-slate-950 border-slate-700 text-slate-300'}">
                 <div class="hold-progress"></div>
                 <span class="relative z-10">${s.label}</span>
               </button>
@@ -649,37 +752,35 @@
         const pIdx = PHASES.findIndex(p => p.key === activeJob.phase);
         const curPhase = PHASES[pIdx] || PHASES[0];
         const nextPhase = PHASES[pIdx + 1];
+
         html += `
-          <div class="glass-card border-ascr-yellow/60 rounded-3xl p-5">
-            <div class="flex items-start justify-between gap-2 mb-3 flex-wrap">
+          <div class="bg-slate-900 border border-ascr-yellow/60 rounded-2xl p-4 shadow-xl">
+            <div class="flex items-start justify-between gap-2 mb-3">
               <div>
-                <div class="flex items-center gap-1.5 mb-1">
-                  <span class="px-2 py-0.5 rounded bg-ascr-red text-white text-[10px] font-bold uppercase">${activeJob.priority}</span>
-                  ${routeBadge(activeJob.routeMode)}
-                </div>
+                <span class="inline-block px-2 py-0.5 rounded bg-ascr-red text-white text-[10px] font-bold uppercase mb-1">${activeJob.priority}</span>
                 <h3 class="text-lg font-extrabold text-white">${activeJob.patient}</h3>
                 <p class="text-xs text-slate-400">Vytvořeno: ${activeJob.createdAt}</p>
               </div>
-              <span class="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700 text-xs font-bold text-ascr-yellow">${curPhase.label}</span>
+              <span class="px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 text-xs font-bold text-ascr-yellow">${curPhase.label}</span>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs mb-4">
-              <div class="bg-slate-950/90 border border-slate-800 rounded-2xl p-3">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs mb-4">
+              <div class="bg-slate-950 border border-slate-800 rounded-xl p-2.5">
                 <div class="text-slate-400 font-bold mb-0.5">ODKUD</div>
                 <div class="text-white font-semibold">${activeJob.from}</div>
               </div>
-              <div class="bg-slate-950/90 border border-slate-800 rounded-2xl p-3">
+              <div class="bg-slate-950 border border-slate-800 rounded-xl p-2.5">
                 <div class="text-slate-400 font-bold mb-0.5">KAM</div>
                 <div class="text-white font-semibold">${activeJob.to}</div>
               </div>
             </div>
 
-            ${activeJob.note ? `<div class="text-xs bg-amber-950/40 border border-amber-800/60 text-amber-200 rounded-2xl p-3 mb-4">Poznámka: ${activeJob.note}</div>` : ""}
+            ${activeJob.note ? `<div class="text-xs bg-amber-950/40 border border-amber-800/60 text-amber-200 rounded-xl p-2.5 mb-4">Poznámka: ${activeJob.note}</div>` : ""}
 
             <div class="flex flex-wrap gap-2 mb-4">
-              <a href="https://waze.com/ul?q=${encodeURIComponent(activeJob.to)}&navigate=yes" target="_blank" class="px-3 py-1.5 rounded-xl bg-sky-700 text-white text-xs font-bold">Waze</a>
-              <a href="https://mapy.cz/zakladni?q=${encodeURIComponent(activeJob.to)}" target="_blank" class="px-3 py-1.5 rounded-xl bg-emerald-700 text-white text-xs font-bold">Mapy.cz</a>
-              <a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(activeJob.to)}" target="_blank" class="px-3 py-1.5 rounded-xl bg-blue-700 text-white text-xs font-bold">Google Maps</a>
+              <a onclick="playTone('click')" href="https://waze.com/ul?q=${encodeURIComponent(activeJob.to)}&navigate=yes" target="_blank" class="px-3 py-1.5 rounded-lg bg-sky-700 text-white text-xs font-bold">Waze</a>
+              <a onclick="playTone('click')" href="https://mapy.cz/zakladni?q=${encodeURIComponent(activeJob.to)}" target="_blank" class="px-3 py-1.5 rounded-lg bg-emerald-700 text-white text-xs font-bold">Mapy.cz</a>
+              <a onclick="playTone('click')" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(activeJob.to)}" target="_blank" class="px-3 py-1.5 rounded-lg bg-blue-700 text-white text-xs font-bold">Google Maps</a>
             </div>
 
             <div class="mb-4">
@@ -689,7 +790,7 @@
             </div>
 
             ${nextPhase ? `
-              <button type="button" id="btn-next-phase" class="hold-btn w-full py-4 rounded-2xl bg-gradient-to-r from-ascr-red to-red-700 text-white font-extrabold text-sm shadow-lg border border-red-400/40">
+              <button type="button" id="btn-next-phase" class="hold-btn w-full py-4 rounded-xl bg-ascr-red hover:bg-red-700 text-white font-extrabold text-sm shadow-lg border border-red-400/50">
                 <div class="hold-progress"></div>
                 <span class="relative z-10">PODRŽ 1,5 s → ${nextPhase.label}</span>
               </button>
@@ -698,7 +799,7 @@
         `;
       } else {
         html += `
-          <div class="glass-card rounded-3xl p-6 text-center">
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 text-center">
             <p class="text-sm text-slate-400 mb-3">Momentálně nemáš žádnou aktivní jízdu.</p>
             <button type="button" onclick="openJobModal()" class="px-4 py-2.5 rounded-xl bg-ascr-red hover:bg-red-700 text-white text-sm font-bold">+ Nová jízda</button>
           </div>
@@ -706,18 +807,34 @@
       }
 
       box.innerHTML = html;
-      box.querySelectorAll(".js-status-btn").forEach(btn => attachHold(btn, () => { state.carStatuses[myCar] = btn.dataset.status; saveState(); renderAll(); }));
+
+      box.querySelectorAll(".js-status-btn").forEach(btn => {
+        attachHold(btn, () => {
+          state.carStatuses[myCar] = btn.dataset.status;
+          saveState();
+          renderAll();
+        });
+      });
+
       const nextBtn = document.getElementById("btn-next-phase");
       if (nextBtn && activeJob) {
         const pIdx = PHASES.findIndex(p => p.key === activeJob.phase);
         const nextPhase = PHASES[pIdx + 1];
         attachHold(nextBtn, () => {
-          if (nextPhase.needOdo) openOdoModal(activeJob.id, nextPhase.key, nextPhase.label);
-          else { activeJob.phase = nextPhase.key; saveState(); renderAll(); }
+          if (nextPhase.needOdo) {
+            openOdoModal(activeJob.id, nextPhase.key, nextPhase.label);
+          } else {
+            activeJob.phase = nextPhase.key;
+            activeJob.logs = activeJob.logs || [];
+            activeJob.logs.push({ phase: nextPhase.label, time: new Date().toLocaleTimeString("cs-CZ") });
+            saveState();
+            renderAll();
+          }
         });
       }
     }
 
+    // ---- PŘEHLED JÍZD ----
     function renderJobsList(box) {
       const list = session.roleView === "crew" ? state.jobs.filter(j => j.car === session.car) : state.jobs;
       box.innerHTML = `
@@ -726,68 +843,73 @@
           <button type="button" onclick="openJobModal()" class="px-3 py-1.5 rounded-xl bg-ascr-red text-white text-xs font-bold">+ Nová jízda</button>
         </div>
         <div class="space-y-2.5">
-          ${list.length === 0 ? `<div class="text-xs text-slate-400 glass-card p-4 rounded-2xl">Žádné záznamy.</div>` : ""}
+          ${list.length === 0 ? `<div class="text-xs text-slate-400 bg-slate-900 p-4 rounded-xl border border-slate-800">Žádné záznamy.</div>` : ""}
           ${list.map(j => `
-            <div class="glass-card rounded-2xl p-3.5 text-xs">
-              <div class="flex justify-between items-center gap-2 mb-1 flex-wrap">
-                <div class="flex items-center gap-2">
-                  <span class="font-extrabold text-white text-sm">${j.patient} <span class="text-ascr-yellow font-mono">(${j.car})</span></span>
-                  ${routeBadge(j.routeMode)}
-                </div>
-                <span class="px-2 py-0.5 rounded bg-slate-900 text-slate-200 font-bold">${(PHASES.find(p => p.key === j.phase) || {}).label || j.phase}</span>
+            <div class="bg-slate-900 border border-slate-800 rounded-xl p-3 text-xs">
+              <div class="flex justify-between items-center mb-1">
+                <span class="font-extrabold text-white text-sm">${j.patient} <span class="text-ascr-yellow font-mono">(${j.car})</span></span>
+                <span class="px-2 py-0.5 rounded bg-slate-800 text-slate-200 font-bold">${(PHASES.find(p => p.key === j.phase) || {}).label || j.phase}</span>
               </div>
               <div class="text-slate-300"><b>Z:</b> ${j.from} → <b>Do:</b> ${j.to}</div>
-              <div class="text-slate-500 mt-1">Čas: ${j.createdAt} • Km: ${j.totalKm || 0} km ${j.reqName ? `• 📎 ${j.reqName}` : ""}</div>
+              <div class="text-slate-500 mt-1">Čas: ${j.createdAt} • Km celkem: ${j.totalKm || 0} km ${j.reqName ? `• 📎 ${j.reqName}` : ""}</div>
             </div>
           `).join("")}
         </div>
       `;
     }
 
+    // ---- DISPEČINK (VIDÍ KAM JEDE KAŽDÁ POSÁDKA) ----
     function renderDispatch(box) {
       const cars = ["KEZ 328", "KEZ 329", "KEZ 330", "KEZ 331"];
       box.innerHTML = `
         <div class="flex items-center justify-between mb-3 gap-2 flex-wrap">
           <h2 class="text-base font-extrabold text-white">Dispečerský portál</h2>
-          <button type="button" onclick="openJobModal()" class="px-4 py-2 rounded-xl bg-gradient-to-r from-ascr-red to-red-700 text-white text-xs font-extrabold shadow-lg">+ Zadat novou jízdu</button>
+          <button type="button" onclick="openJobModal()" class="px-3.5 py-2 rounded-xl bg-ascr-red hover:bg-red-700 text-white text-xs font-bold shadow">+ Zadat novou jízdu</button>
         </div>
 
-        <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 mb-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 mb-4">
           ${cars.map(c => {
-            const st = CAR_STATUSES.find(x => x.key === (state.carStatuses[c] || "volny")) || CAR_STATUSES[0];
+            const stKey = state.carStatuses[c] || "volny";
+            const st = CAR_STATUSES.find(x => x.key === stKey) || CAR_STATUSES[0];
             const loc = (state.crewLocations || {})[c];
+            const activeJob = state.jobs.find(j => j.car === c && j.phase !== "done");
+            const phaseLabel = activeJob ? ((PHASES.find(p => p.key === activeJob.phase) || {}).label || activeJob.phase) : "";
             return `
-              <div class="glass-card rounded-2xl p-3.5">
+              <div class="bg-slate-900 border ${activeJob ? 'border-ascr-yellow/60' : 'border-slate-800'} rounded-xl p-3">
                 <div class="flex items-center justify-between mb-1">
                   <span class="font-extrabold text-white text-sm">${c}</span>
                   <span class="w-2.5 h-2.5 rounded-full ${st.color}"></span>
                 </div>
                 <div class="text-[11px] text-slate-300 font-semibold">${st.label}</div>
-                <div class="text-[10px] text-slate-500 mt-1">Tacho: ${state.odometers[c] || 0} km</div>
-                ${loc ? `<div class="text-[10px] text-emerald-400 mt-1">GPS: ${loc.lat.toFixed(4)}, ${loc.lng.toFixed(4)} (${loc.updatedAt})</div>` : `<div class="text-[10px] text-slate-600 mt-1">GPS čeká na signál</div>`}
+                ${activeJob ? `
+                  <div class="mt-2 pt-2 border-t border-slate-800 text-[10px] space-y-0.5">
+                    <div class="text-ascr-yellow font-bold truncate">🚑 ${phaseLabel}</div>
+                    <div class="text-white truncate"><b>Cíl:</b> ${activeJob.to}</div>
+                    <div class="text-slate-400 truncate"><b>Z:</b> ${activeJob.from}</div>
+                    <div class="text-slate-400 truncate"><b>Pacient:</b> ${activeJob.patient}</div>
+                  </div>
+                ` : `<div class="mt-2 pt-2 border-t border-slate-800 text-[10px] text-slate-500">Bez aktivní jízdy</div>`}
+                <div class="text-[10px] text-slate-500 mt-1.5">Tacho: ${state.odometers[c] || 0} km</div>
+                ${loc ? `<div class="text-[10px] text-emerald-400 mt-0.5">GPS: ${loc.lat.toFixed(4)}, ${loc.lng.toFixed(4)} (${loc.updatedAt})</div>` : `<div class="text-[10px] text-slate-600 mt-0.5">GPS čeká na signál</div>`}
               </div>
             `;
           }).join("")}
         </div>
 
-        <div class="glass-card rounded-3xl p-3.5 mb-4">
-          <h3 class="text-xs font-bold text-slate-300 uppercase mb-2">Živá mapa posádek (OpenStreetMap)</h3>
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3 mb-4">
+          <h3 class="text-xs font-bold text-slate-300 uppercase mb-2">Živá mapa posádek a cílů (OpenStreetMap)</h3>
           <div id="mdt-map" class="w-full h-72"></div>
         </div>
 
-        <div class="glass-card rounded-3xl p-4">
-          <h3 class="text-xs font-bold text-slate-300 uppercase mb-2.5">Všechny zakázky (${state.jobs.length})</h3>
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3">
+          <h3 class="text-xs font-bold text-slate-300 uppercase mb-2">Všechny zakázky (${state.jobs.length})</h3>
           <div class="space-y-2">
             ${state.jobs.length === 0 ? `<div class="text-xs text-slate-500">Zatím žádné jízdy. Klikni na „+ Zadat novou jízdu“.</div>` : ""}
             ${state.jobs.map(j => `
-              <div class="bg-slate-950/90 border border-slate-800 rounded-2xl p-3 text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div class="bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <div>
-                  <div class="flex items-center gap-1.5 flex-wrap">
-                    <span class="font-bold text-white">${j.patient}</span>
-                    <span class="text-ascr-yellow font-bold">[${j.priority}]</span>
-                    ${routeBadge(j.routeMode)}
-                  </div>
-                  <div class="text-slate-300 mt-0.5">${j.from} → ${j.to}</div>
+                  <div class="font-bold text-white">${j.patient} <span class="text-ascr-yellow">[${j.priority}]</span></div>
+                  <div class="text-slate-400">${j.from} → ${j.to}</div>
                   <div class="text-slate-500">${j.createdAt} • ${(PHASES.find(p => p.key === j.phase) || {}).label || j.phase}</div>
                 </div>
                 <div class="flex items-center gap-2">
@@ -806,10 +928,10 @@
 
     function renderMapView(box, isDispatch) {
       box.innerHTML = `
-        <div class="glass-card rounded-3xl p-3.5">
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3">
           <div class="flex items-center justify-between mb-2">
             <h2 class="text-sm font-extrabold text-white">Mapa OpenStreetMap (živá GPS)</h2>
-            <button type="button" onclick="forceGpsUpdate()" class="px-2.5 py-1 rounded-lg bg-slate-900 text-ascr-yellow text-xs font-bold border border-slate-700">Obnovit polohu</button>
+            <button type="button" onclick="forceGpsUpdate()" class="px-2.5 py-1 rounded-lg bg-slate-800 text-ascr-yellow text-xs font-bold">Obnovit polohu</button>
           </div>
           <div id="mdt-map" class="w-full h-[65vh]"></div>
         </div>
@@ -822,18 +944,27 @@
       if (!el || typeof L === "undefined") return;
       if (mapInstance) { mapInstance.remove(); mapInstance = null; }
       mapInstance = L.map("mdt-map").setView([49.974, 14.394], 11);
-      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { attribution: "&copy; OpenStreetMap" }).addTo(mapInstance);
+      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        attribution: "&copy; OpenStreetMap"
+      }).addTo(mapInstance);
+
       const locs = state.crewLocations || {};
       const keys = showAll ? Object.keys(locs) : (session && locs[session.car] ? [session.car] : []);
       keys.forEach(car => {
         const l = locs[car];
         if (!l) return;
-        const m = L.marker([l.lat, l.lng]).addTo(mapInstance).bindPopup(`<b>${car}</b><br/>Přesnost: ${l.accuracy} m<br/>Čas: ${l.updatedAt}`);
+        const job = state.jobs.find(j => j.car === car && j.phase !== "done");
+        const jobHtml = job
+          ? `<br/><b>Pacient:</b> ${job.patient}<br/><b>Cíl:</b> ${job.to}<br/><b>Fáze:</b> ${(PHASES.find(p => p.key === job.phase) || {}).label || job.phase}`
+          : `<br/><i>Volná posádka</i>`;
+        const m = L.marker([l.lat, l.lng]).addTo(mapInstance)
+          .bindPopup(`<b>${car}</b>${jobHtml}<br/>Přesnost: ${l.accuracy} m • ${l.updatedAt}`);
         mapMarkers[car] = m;
         if (!showAll) mapInstance.setView([l.lat, l.lng], 14);
       });
     }
 
+    // ---- STAZKA SEVT 24 003 205 ----
     function renderStazka(box) {
       const today = new Date().toLocaleDateString("cs-CZ");
       const rows = state.jobs.map((j, i) => `
@@ -853,15 +984,21 @@
       box.innerHTML = `
         <div class="no-print flex justify-between items-center mb-3">
           <h2 class="text-base font-extrabold text-white">Záznam o provozu vozidla (SEVT 24 003 205)</h2>
-          <button type="button" onclick="window.print()" class="px-4 py-2 rounded-xl bg-ascr-yellow text-slate-950 text-xs font-extrabold">🖨️ Vytisknout / PDF</button>
+          <button type="button" onclick="playTone('confirm'); window.print()" class="px-4 py-2 rounded-xl bg-ascr-yellow text-slate-950 text-xs font-extrabold">🖨️ Vytisknout / PDF</button>
         </div>
-        <div class="print-area bg-white text-black rounded-2xl p-5 shadow-xl overflow-x-auto">
-          <div class="flex justify-between border-b-2 border-black pb-2 mb-3">
-            <div>
-              <div class="font-extrabold text-base">ZÁZNAM O PROVOZU ZDRAVOTNICKÉHO VOZIDLA</div>
-              <div class="text-xs">ASČR Praha-západ • U Včely 1442, Praha 5</div>
+        <div class="print-area bg-white text-black rounded-xl p-5 shadow-xl overflow-x-auto">
+          <div class="flex justify-between items-center border-b-2 border-black pb-2 mb-3">
+            <div class="flex items-center gap-3">
+              <div class="w-12 h-12 js-logo"></div>
+              <div>
+                <div class="font-extrabold text-base">ZÁZNAM O PROVOZU ZDRAVOTNICKÉHO VOZIDLA</div>
+                <div class="text-xs">ASČR Praha-západ • U Včely 1442, Praha 5</div>
+              </div>
             </div>
-            <div class="text-right text-xs"><div><b>SEVT 24 003 205</b></div><div>Datum: ${today}</div></div>
+            <div class="text-right text-xs">
+              <div><b>SEVT 24 003 205</b></div>
+              <div>Datum: ${today}</div>
+            </div>
           </div>
           <table class="w-full text-xs border border-slate-400 border-collapse">
             <thead>
@@ -877,21 +1014,28 @@
                 <th class="p-1.5">Km</th>
               </tr>
             </thead>
-            <tbody>${rows || `<tr><td colspan="9" class="p-4 text-center text-slate-500">Žádné záznamy k tisku</td></tr>`}</tbody>
+            <tbody>
+              ${rows || `<tr><td colspan="9" class="p-4 text-center text-slate-500">Žádné záznamy k tisku</td></tr>`}
+            </tbody>
           </table>
         </div>
       `;
+      renderLogos();
     }
 
+    // ---- CHAT ----
     function renderChat(box) {
       const msgs = state.chat || [];
       box.innerHTML = `
-        <div class="glass-card rounded-3xl p-4 flex flex-col h-[70vh]">
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 flex flex-col h-[70vh]">
           <h2 class="text-sm font-extrabold text-white mb-3">Týmový chat (živě přes cloud)</h2>
           <div id="chat-log" class="flex-1 overflow-y-auto space-y-2 mb-3 pr-1">
             ${msgs.map(m => `
-              <div class="p-2.5 rounded-2xl text-xs ${m.from === session.name ? 'bg-ascr-red/30 border border-ascr-red/50 ml-8' : 'bg-slate-950 border border-slate-800 mr-8'}">
-                <div class="flex justify-between text-[10px] text-slate-400 mb-0.5"><span class="font-bold text-ascr-yellow">${m.from} (${m.car})</span><span>${m.time}</span></div>
+              <div class="p-2.5 rounded-xl text-xs ${m.from === session.name ? 'bg-ascr-red/30 border border-ascr-red/50 ml-8' : 'bg-slate-950 border border-slate-800 mr-8'}">
+                <div class="flex justify-between text-[10px] text-slate-400 mb-0.5">
+                  <span class="font-bold text-ascr-yellow">${m.from} (${m.car})</span>
+                  <span>${m.time}</span>
+                </div>
                 <div class="text-white">${m.text}</div>
               </div>
             `).join("")}
@@ -911,59 +1055,85 @@
       const inp = document.getElementById("chat-input");
       const text = inp.value.trim();
       if (!text) return;
-      state.chat.push({ from: session.name, car: session.car, text, time: new Date().toLocaleTimeString("cs-CZ", { hour: "2-digit", minute: "2-digit" }) });
+      state.chat = state.chat || [];
+      state.chat.push({
+        from: session.name,
+        car: session.car,
+        text,
+        time: new Date().toLocaleTimeString("cs-CZ", { hour: "2-digit", minute: "2-digit" })
+      });
       inp.value = "";
-      saveState(); renderAll();
+      playTone("chat");
+      saveState();
+      renderAll();
     }
 
+    // ---- KONTAKTY ----
     function renderContacts(box) {
       const contacts = [
-        { title: "Dispečink Zbraslav – veřejnost", nums: ["14444", "14333", "257923003", "603853920"], email: "dispecink@samaritani.cz" },
-        { title: "Dispečink Zbraslav – posádky", nums: ["733625129", "733625130", "733625131"], fast: "Rychlá volba 3000 nebo 3001" },
-        { title: "SMS brána", sms: "733625139", nums: ["733625139"] },
-        { title: "Supervizor, konzultace", nums: ["734390939"], fast: "Rychlá volba 2525" },
-        { title: "Zdravotnické přístroje, SZM", nums: ["604570934"], email: "sklad@ascr.cz" },
-        { title: "Dopravní oddělení", nums: ["734791489"], fast: "Rychlá volba 3030" },
-        { title: "Pracovní úrazy & IT", nums: ["739387105"], email: "dohled@samaritani.cz", fast: "Rychlá volba 3800" }
+        { title: "Dispečink Zbraslav – veřejnost", desc: "objednávky transportů, pochvaly, stížnosti", nums: ["14444", "14333", "257923003", "603853920"], email: "dispecink@samaritani.cz" },
+        { title: "Dispečink Zbraslav – posádky", desc: "hlášení, konzultace s lékařem, dopr. nehoda", nums: ["733625129", "733625130", "733625131"], fast: "Rychlá volba 3000 nebo 3001" },
+        { title: "SMS brána", desc: "SMS zprávy na dispečink", sms: "733625139", nums: ["733625139"] },
+        { title: "Supervizor, konzultace", desc: "provozní konzultace", nums: ["734390939"], fast: "Rychlá volba 2525" },
+        { title: "Zdravotnické přístroje, SZM, fasování", desc: "sklad materiálu", nums: ["604570934"], email: "sklad@ascr.cz" },
+        { title: "Dopravní oddělení", desc: "vozový park a technika", nums: ["734791489"], fast: "Rychlá volba 3030" },
+        { title: "Pracovní úrazy", desc: "BOZP hlášení", nums: ["739387105"], email: "bozp@samaritani.cz", fast: "Rychlá volba 3800" },
+        { title: "Spojová technika a IT", desc: "podpora terminálů a techniky", nums: ["739387105"], email: "dohled@samaritani.cz", fast: "Rychlá volba 3800" }
       ];
+
       box.innerHTML = `
         <h2 class="text-base font-extrabold text-white mb-3">Důležité pracovní kontakty ZS ASČR PZ</h2>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
           ${contacts.map(c => `
-            <div class="glass-card rounded-2xl p-3.5">
-              <div class="text-sm font-extrabold text-white mb-2">${c.title}</div>
+            <div class="bg-slate-900 border border-slate-800 rounded-xl p-3.5">
+              <div class="text-sm font-extrabold text-white">${c.title}</div>
+              <div class="text-[11px] text-slate-400 mb-2">${c.desc}</div>
               <div class="flex flex-wrap gap-1.5 mb-2">
-                ${c.nums.map(n => `<a href="tel:${n}" class="px-2.5 py-1 rounded-lg bg-emerald-800/80 text-white text-xs font-mono font-bold">📞 ${n}</a>`).join("")}
-                ${c.sms ? `<a href="sms:${c.sms}" class="px-2.5 py-1 rounded-lg bg-sky-800/80 text-white text-xs font-bold">✉️ SMS</a>` : ""}
-                ${c.email ? `<a href="mailto:${c.email}" class="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700 text-ascr-yellow text-xs font-bold">${c.email}</a>` : ""}
+                ${c.nums.map(n => `<a onclick="playTone('click')" href="tel:${n}" class="px-2.5 py-1 rounded-lg bg-emerald-800/80 text-white text-xs font-mono font-bold">📞 ${n}</a>`).join("")}
+                ${c.sms ? `<a onclick="playTone('click')" href="sms:${c.sms}" class="px-2.5 py-1 rounded-lg bg-sky-800/80 text-white text-xs font-bold">✉️ SMS</a>` : ""}
+                ${c.email ? `<a onclick="playTone('click')" href="mailto:${c.email}" class="px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 text-ascr-yellow text-xs font-bold">${c.email}</a>` : ""}
               </div>
               ${c.fast ? `<div class="text-[11px] text-amber-400 font-semibold">${c.fast}</div>` : ""}
             </div>
           `).join("")}
         </div>
+        <div class="text-center text-xs text-slate-500 mt-4">ZS ASČR, U Včely 1442, Praha 5</div>
       `;
     }
 
+    // ---- ADMIN SPRÁVA ÚČTŮ ----
     function renderAdmin(box) {
       box.innerHTML = `
-        <div class="glass-card rounded-3xl p-4 mb-4">
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 mb-4">
           <h2 class="text-sm font-extrabold text-white mb-3">Vytvořit nový účet</h2>
           <form onsubmit="addUser(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2 text-xs">
             <input id="adm-user" required placeholder="Login" class="px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white" />
             <input id="adm-pass" required placeholder="Heslo" class="px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white" />
             <input id="adm-name" required placeholder="Jméno" class="px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white" />
             <select id="adm-role" class="px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white">
-              <option value="crew">Posádka</option><option value="dispatch">Dispečink</option><option value="both">Obojí</option><option value="admin">Admin</option>
+              <option value="crew">Posádka</option>
+              <option value="dispatch">Dispečink</option>
+              <option value="both">Obojí</option>
+              <option value="admin">Admin</option>
             </select>
-            <input id="adm-car" placeholder="Vůz (KEZ 332)" class="px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white" />
-            <button type="submit" class="sm:col-span-2 lg:col-span-5 py-2 rounded-lg bg-ascr-red text-white font-bold">+ Přidat uživatele</button>
+            <input id="adm-car" placeholder="Vůz (např. KEZ 332)" class="px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white" />
+            <button type="submit" class="sm:col-span-2 lg:col-span-5 py-2 rounded-lg bg-ascr-red hover:bg-red-700 text-white font-bold">+ Přidat uživatele</button>
           </form>
         </div>
-        <div class="glass-card rounded-3xl p-4">
+
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
           <h2 class="text-sm font-extrabold text-white mb-3">Existující účty (${state.users.length})</h2>
           <div class="overflow-x-auto">
             <table class="w-full text-xs text-left">
-              <thead class="text-slate-400 border-b border-slate-800"><tr><th class="py-2">Login</th><th class="py-2">Jméno</th><th class="py-2">Role</th><th class="py-2">Vůz</th><th class="py-2 text-right">Akce</th></tr></thead>
+              <thead class="text-slate-400 border-b border-slate-800">
+                <tr>
+                  <th class="py-2">Login</th>
+                  <th class="py-2">Jméno</th>
+                  <th class="py-2">Role</th>
+                  <th class="py-2">Vůz</th>
+                  <th class="py-2 text-right">Akce</th>
+                </tr>
+              </thead>
               <tbody class="divide-y divide-slate-800">
                 ${state.users.map((u, idx) => `
                   <tr>
@@ -971,7 +1141,9 @@
                     <td class="py-2 text-white">${u.name}</td>
                     <td class="py-2 text-slate-300">${u.role}</td>
                     <td class="py-2 text-slate-300">${u.car || "-"}</td>
-                    <td class="py-2 text-right">${u.user !== "admin" ? `<button type="button" onclick="deleteUser(${idx})" class="text-red-400 font-bold">Smazat</button>` : ""}</td>
+                    <td class="py-2 text-right">
+                      ${u.user !== "admin" ? `<button type="button" onclick="deleteUser(${idx})" class="text-red-400 hover:text-red-300 font-bold">Smazat</button>` : ""}
+                    </td>
                   </tr>
                 `).join("")}
               </tbody>
@@ -991,68 +1163,106 @@
         car: document.getElementById("adm-car").value.trim() || "DISP",
         station: "Zbraslav"
       });
-      saveState(); renderAll(); showToast("Účet vytvořen.");
+      playTone("confirm");
+      saveState();
+      renderAll();
+      showToast("Účet vytvořen a uložen do cloudu.");
     }
 
-    function deleteUser(idx) { state.users.splice(idx, 1); saveState(); renderAll(); }
+    function deleteUser(idx) {
+      playTone("click");
+      state.users.splice(idx, 1);
+      saveState();
+      renderAll();
+    }
 
     // =========================================================================
-    // 7. MODÁL NOVÉ JÍZDY (Z DOMOVA / Z NEMOCNICE / TŘEBOTOV)
+    // 8. MODALY: NOVÁ JÍZDA, NAŠEPTÁVAČ ADRES, TACHOMETR, ŽÁDANKA
     // =========================================================================
     function populateHospitalSelects() {
-      const opts = HOSPITALS.map(h => `<option value="${h}">${h}</option>`).join("");
+      const opts = HOSPITALS.map(h => `<option value="${h.value}">${h.label}</option>`).join("");
       document.getElementById("job-from-hospital").innerHTML = opts;
       document.getElementById("job-to-hospital").innerHTML = opts;
     }
 
-    function setRouteMode(mode) {
-      routeMode = mode;
-      const active = "py-2 px-2 rounded-xl text-xs font-extrabold border bg-ascr-yellow text-slate-950 border-ascr-yellow";
-      const idle = "py-2 px-2 rounded-xl text-xs font-extrabold border bg-slate-950 text-slate-300 border-slate-700";
-      document.getElementById("route-home").className = mode === "home" ? active : idle;
-      document.getElementById("route-hospital").className = mode === "hospital" ? active : idle;
-      document.getElementById("route-custom").className = mode === "custom" ? active : idle;
-      syncRouteFields();
-    }
-
-    function syncRouteFields() {
-      const fromHosp = document.getElementById("job-from-hospital");
-      const fromInp = document.getElementById("job-from");
-      const toHosp = document.getElementById("job-to-hospital");
-      const toInp = document.getElementById("job-to");
-
-      if (routeMode === "home") {
-        // Z domova -> do nemocnice
-        fromHosp.classList.add("hidden");
-        fromInp.classList.remove("hidden");
-        fromInp.required = true;
-        fromInp.placeholder = "Adresa bydliště (např. Zvole, Hlavní 12)";
-        toHosp.classList.remove("hidden");
-        toInp.classList.add("hidden");
-        toInp.required = false;
-      } else if (routeMode === "hospital") {
-        // Z nemocnice -> domů / na cíl
-        fromHosp.classList.remove("hidden");
-        fromInp.classList.add("hidden");
-        fromInp.required = false;
-        toHosp.classList.add("hidden");
-        toInp.classList.remove("hidden");
-        toInp.required = true;
-        toInp.placeholder = "Adresa domů / cílové místo";
-      } else {
-        // Vlastní / GPS -> vlastní / GPS
-        fromHosp.classList.add("hidden");
-        fromInp.classList.remove("hidden");
-        fromInp.required = true;
-        fromInp.placeholder = "Výchozí adresa nebo GPS";
-        toHosp.classList.add("hidden");
-        toInp.classList.remove("hidden");
-        toInp.required = true;
-        toInp.placeholder = "Cílová adresa";
+    function onHospitalSelect(which) {
+      playTone("click");
+      const sel = document.getElementById(which === "from" ? "job-from-hospital" : "job-to-hospital");
+      const inp = document.getElementById(which === "from" ? "job-from" : "job-to");
+      if (sel.value && sel.value !== "custom") {
+        inp.value = sel.value;
+      } else if (sel.value === "custom") {
+        inp.value = "";
+        inp.focus();
       }
     }
 
+    function setJobDirection(dir) {
+      playTone("click");
+      const bToHosp = document.getElementById("dir-to-hosp");
+      const bToHome = document.getElementById("dir-to-home");
+      const prio = document.getElementById("job-priority");
+      if (dir === "to_hospital") {
+        bToHosp.className = "py-2 rounded-lg bg-ascr-red text-white transition";
+        bToHome.className = "py-2 rounded-lg text-slate-400 hover:text-white transition";
+        prio.value = "Převoz do nemocnice";
+      } else {
+        bToHome.className = "py-2 rounded-lg bg-ascr-red text-white transition";
+        bToHosp.className = "py-2 rounded-lg text-slate-400 hover:text-white transition";
+        prio.value = "Propuštění domů";
+      }
+    }
+
+    function swapFromTo() {
+      playTone("click");
+      const f = document.getElementById("job-from");
+      const t = document.getElementById("job-to");
+      const tmp = f.value;
+      f.value = t.value;
+      t.value = tmp;
+    }
+
+    function handleAddressInput(input, dropId) {
+      const q = input.value.trim();
+      const drop = document.getElementById(dropId);
+      clearTimeout(addrTimer);
+      if (q.length < 3) { drop.classList.add("hidden"); return; }
+
+      addrTimer = setTimeout(async () => {
+        try {
+          const url = `https://nominatim.openstreetmap.org/search?format=json&countrycodes=cz&addressdetails=1&limit=6&accept-language=cs&q=${encodeURIComponent(q)}`;
+          const res = await fetch(url);
+          const data = await res.json();
+          if (!Array.isArray(data) || data.length === 0) {
+            drop.classList.add("hidden");
+            return;
+          }
+          drop.innerHTML = data.map(item => {
+            const label = item.display_name.replace(", Česko", "");
+            return `<div class="addr-item" onclick="selectAddress('${input.id}', '${dropId}', '${label.replace(/'/g, "\\'")}')">📍 ${label}</div>`;
+          }).join("");
+          drop.classList.remove("hidden");
+        } catch (e) {
+          drop.classList.add("hidden");
+        }
+      }, 300);
+    }
+
+    function selectAddress(inputId, dropId, value) {
+      playTone("click");
+      document.getElementById(inputId).value = value;
+      document.getElementById(dropId).classList.add("hidden");
+    }
+
+    document.addEventListener("click", (e) => {
+      if (!e.target.closest(".relative")) {
+        document.querySelectorAll(".addr-dropdown").forEach(d => d.classList.add("hidden"));
+      }
+    });
+
     function openJobModal() {
+      playTone("click");
+      populateHospitalSelects();
       const cars = ["KEZ 328", "KEZ 329", "KEZ 330", "KEZ 331"];
       const sel = document.getElementById("job-car");
       sel.innerHTML = cars.map(c => `<option value="${c}">${c}</option>`).join("");
@@ -1062,18 +1272,21 @@
       } else {
         document.getElementById("job-car-wrap").classList.remove("hidden");
       }
-      populateHospitalSelects();
-      setRouteMode("home");
       document.getElementById("modal-job").classList.remove("hidden");
     }
 
-    function closeJobModal() { document.getElementById("modal-job").classList.add("hidden"); }
+    function closeJobModal() {
+      playTone("click");
+      document.getElementById("modal-job").classList.add("hidden");
+    }
 
     function fillJobFromGps() {
       const loc = (state.crewLocations || {})[session.car];
       if (loc) {
+        playTone("confirm");
         document.getElementById("job-from").value = `GPS: ${loc.lat.toFixed(5)}, ${loc.lng.toFixed(5)}`;
       } else {
+        playTone("error");
         showToast("GPS poloha zatím není dostupná.");
       }
     }
@@ -1081,49 +1294,38 @@
     function submitNewJob(e) {
       e.preventDefault();
       const car = document.getElementById("job-car").value;
-      const dept = document.getElementById("job-dept").value;
-      const deptSuffix = dept ? ` (${dept})` : "";
-
-      let fromVal = "";
-      let toVal = "";
-      if (routeMode === "home") {
-        fromVal = "Domov: " + document.getElementById("job-from").value.trim();
-        toVal = document.getElementById("job-to-hospital").value + deptSuffix;
-      } else if (routeMode === "hospital") {
-        fromVal = document.getElementById("job-from-hospital").value + deptSuffix;
-        toVal = "Domov: " + document.getElementById("job-to").value.trim();
-      } else {
-        fromVal = document.getElementById("job-from").value.trim();
-        toVal = document.getElementById("job-to").value.trim() + deptSuffix;
-      }
-
-      state.jobs.unshift({
+      const job = {
         id: "J" + Date.now(),
         car,
-        routeMode,
         patient: document.getElementById("job-patient").value.trim(),
         priority: document.getElementById("job-priority").value,
-        from: fromVal,
-        to: toVal,
+        from: document.getElementById("job-from").value.trim(),
+        to: document.getElementById("job-to").value.trim(),
         note: document.getElementById("job-note").value.trim(),
         phase: "assigned",
         createdAt: new Date().toLocaleTimeString("cs-CZ", { hour: "2-digit", minute: "2-digit" }),
         startKm: state.odometers[car] || 0,
         endKm: 0,
-        totalKm: 0
-      });
-
+        totalKm: 0,
+        logs: []
+      };
+      state.jobs.unshift(job);
       closeJobModal();
       e.target.reset();
-      saveState(); renderAll();
-      showToast(`Jízda přiřazena vozu ${car}`);
+      playTone("alert");
+      saveState();
+      renderAll();
+      showToast(`Jízda přiřazena posádce ${car}`);
     }
 
     function reassignJob(jobId, newCar) {
       const j = state.jobs.find(x => x.id === jobId);
       if (!j) return;
       j.car = newCar;
-      saveState(); renderAll(); showToast(`Jízda přeřazena na ${newCar}`);
+      playTone("confirm");
+      saveState();
+      renderAll();
+      showToast(`Jízda přeřazena na ${newCar}`);
     }
 
     function openOdoModal(jobId, phaseKey, phaseLabel) {
@@ -1137,12 +1339,20 @@
       document.getElementById("modal-odo").classList.remove("hidden");
     }
 
-    function closeOdoModal() { pendingOdoAction = null; document.getElementById("modal-odo").classList.add("hidden"); }
+    function closeOdoModal() {
+      playTone("click");
+      pendingOdoAction = null;
+      document.getElementById("modal-odo").classList.add("hidden");
+    }
 
     function confirmOdoModal() {
       if (!pendingOdoAction) return;
       const val = parseInt(document.getElementById("odo-input").value, 10);
-      if (isNaN(val) || val < pendingOdoAction.minKm) { showToast(`Stav km nesmí být menší než ${pendingOdoAction.minKm}!`); return; }
+      if (isNaN(val) || val < pendingOdoAction.minKm) {
+        playTone("error");
+        showToast(`Stav km nesmí být menší než ${pendingOdoAction.minKm}!`);
+        return;
+      }
       const j = state.jobs.find(x => x.id === pendingOdoAction.jobId);
       if (j) {
         if (!j.startKm) j.startKm = val;
@@ -1150,8 +1360,13 @@
         j.totalKm = Math.max(0, val - j.startKm);
         j.phase = pendingOdoAction.phaseKey;
         state.odometers[j.car] = val;
+        j.logs = j.logs || [];
+        j.logs.push({ phase: pendingOdoAction.phaseLabel, km: val, time: new Date().toLocaleTimeString("cs-CZ") });
       }
-      closeOdoModal(); saveState(); renderAll();
+      playTone("confirm");
+      closeOdoModal();
+      saveState();
+      renderAll();
     }
 
     function uploadRequisition(e, jobId) {
@@ -1160,11 +1375,22 @@
       const reader = new FileReader();
       reader.onload = () => {
         const j = state.jobs.find(x => x.id === jobId);
-        if (j) { j.reqName = file.name; j.reqData = reader.result; saveState(); renderAll(); showToast("Žádanka odeslána na dispečink."); }
+        if (j) {
+          j.reqName = file.name;
+          j.reqData = reader.result;
+          playTone("confirm");
+          saveState();
+          renderAll();
+          showToast("Žádanka uložena a odeslána na dispečink.");
+        }
       };
       reader.readAsDataURL(file);
     }
 
+    // =========================================================================
+    // 9. START APLIKACE
+    // =========================================================================
+    renderLogos();
     updateClocks();
     setInterval(updateClocks, 1000);
     listenToCloud();
