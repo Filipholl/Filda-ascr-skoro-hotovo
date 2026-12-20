@@ -94,24 +94,37 @@
 </head>
 <body class="min-h-screen flex flex-col">
 
-  <!-- ŠABLONA OFICIÁLNÍHO LOGA ASČR PRAHA-ZÁPAD -->
+  <!-- ČITELNÉ LOGO ASČR PRAHA-ZÁPAD BEZ PŘEKRÝVÁNÍ -->
   <template id="ascr-logo-tpl">
-    <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" class="w-full h-full">
+    <svg viewBox="0 0 240 240" xmlns="http://www.w3.org/2000/svg" class="w-full h-full" role="img" aria-label="Logo Záchranná služba ASČR Praha - Západ">
       <defs>
-        <path id="topArc" d="M 28,100 A 72,72 0 1,1 172,100" />
-        <path id="botArc" d="M 18,102 A 82,82 0 0,0 182,102" />
+        <!-- Horní oblouk uvnitř žlutého prstence (poloměr 96, střed 120,120) -->
+        <path id="ascrTopArc" d="M 24,120 A 96,96 0 1,1 216,120" />
+        <!-- Spodní oblouk uvnitř žlutého prstence (poloměr 96, střed 120,120) -->
+        <path id="ascrBotArc" d="M 216,120 A 96,96 0 0,1 24,120" />
       </defs>
-      <circle cx="100" cy="100" r="96" fill="#FFF200" stroke="#E31E24" stroke-width="5"/>
-      <text fill="#E31E24" font-family="Arial, Helvetica, sans-serif" font-weight="800" font-size="16.5" letter-spacing="0.8">
-        <textPath href="#topArc" startOffset="50%" text-anchor="middle">ZÁCHRANNÁ SLUŽBA ASČR</textPath>
+
+      <!-- Vnější červený lem a žlutý kruh -->
+      <circle cx="120" cy="120" r="115" fill="#FFF200" stroke="#E31E24" stroke-width="6"/>
+      <!-- Jemný vnitřní vodicí kruh pro čitelnost prstence -->
+      <circle cx="120" cy="120" r="76" fill="#E31E24" stroke="#E31E24" stroke-width="2"/>
+
+      <!-- Horní nápis -->
+      <text fill="#E31E24" font-family="Arial, Helvetica, sans-serif" font-weight="800" font-size="14.5" letter-spacing="1.4">
+        <textPath href="#ascrTopArc" startOffset="50%" text-anchor="middle" dominant-baseline="central">ZÁCHRANNÁ SLUŽBA ASČR</textPath>
       </text>
-      <text fill="#E31E24" font-family="Arial, Helvetica, sans-serif" font-weight="800" font-size="16.5" letter-spacing="1.2">
-        <textPath href="#botArc" startOffset="50%" text-anchor="middle">PRAHA - ZÁPAD</textPath>
+
+      <!-- Spodní nápis (veden po oblouku zprava doleva, aby text směřoval čitelně nahoru) -->
+      <text fill="#E31E24" font-family="Arial, Helvetica, sans-serif" font-weight="800" font-size="15" letter-spacing="2">
+        <textPath href="#ascrBotArc" startOffset="50%" text-anchor="middle" dominant-baseline="central">PRAHA - ZÁPAD</textPath>
       </text>
-      <circle cx="100" cy="100" r="61" fill="#E31E24"/>
-      <rect x="82" y="55" width="36" height="90" fill="#FFF200"/>
-      <rect x="55" y="82" width="90" height="36" fill="#FFF200"/>
-      <text x="100" y="129" text-anchor="middle" fill="#E31E24" font-family="Georgia, 'Times New Roman', serif" font-weight="bold" font-size="82">S</text>
+
+      <!-- Žlutý kříž uprostřed -->
+      <rect x="104" y="56" width="32" height="128" rx="2" fill="#FFF200"/>
+      <rect x="56" y="104" width="128" height="32" rx="2" fill="#FFF200"/>
+
+      <!-- Červené písmeno S -->
+      <text x="120" y="147" text-anchor="middle" fill="#E31E24" font-family="Georgia, 'Times New Roman', serif" font-weight="bold" font-size="78">S</text>
     </svg>
   </template>
 
@@ -119,7 +132,7 @@
   <div id="view-login" class="min-h-screen flex items-center justify-center p-4 no-print">
     <div class="w-full max-w-md bg-slate-900/95 border border-slate-700/80 rounded-2xl p-6 shadow-2xl">
       <div class="flex flex-col items-center mb-5">
-        <div class="w-24 h-24 mb-2 drop-shadow-xl js-logo"></div>
+        <div class="w-28 h-28 mb-2 drop-shadow-xl js-logo"></div>
         <h1 class="text-xl font-extrabold tracking-tight text-white">ASČR Praha-západ • MDT</h1>
         <p class="text-xs text-slate-400">Přihlášení do terminálu</p>
       </div>
@@ -162,7 +175,7 @@
   <div id="view-app" class="hidden min-h-screen flex flex-col">
     <header class="no-print sticky top-0 z-30 bg-slate-900/95 backdrop-blur border-b border-slate-800 px-3 py-2 flex items-center justify-between gap-2">
       <div class="flex items-center gap-2 min-w-0">
-        <div class="w-10 h-10 shrink-0 js-logo"></div>
+        <div class="w-11 h-11 shrink-0 js-logo"></div>
         <div class="min-w-0">
           <div id="hdr-title" class="text-sm font-extrabold text-white truncate">ASČR Praha-západ • MDT</div>
           <div id="hdr-sub" class="text-[11px] text-slate-400 truncate">—</div>
@@ -212,7 +225,6 @@
         <button type="button" onclick="closeJobModal()" class="text-slate-400 hover:text-white text-xl leading-none">&times;</button>
       </div>
 
-      <!-- Rychlé přepínače směru včetně přepravy mezi nemocnicemi -->
       <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 bg-slate-950 p-1 rounded-xl border border-slate-800 mb-3 text-[10px] font-bold">
         <button type="button" onclick="setJobDirection('to_hospital')" id="dir-to-hosp" class="py-2 px-1 rounded-lg bg-ascr-red text-white transition">🏠→🏥 Do nemocnice</button>
         <button type="button" onclick="setJobDirection('to_home')" id="dir-to-home" class="py-2 px-1 rounded-lg text-slate-400 hover:text-white transition">🏥→🏠 Z nemocnice</button>
@@ -243,7 +255,6 @@
           </div>
         </div>
 
-        <!-- ODKUD -->
         <div class="relative">
           <label class="block text-xs text-slate-400 mb-1">Odkud (místo vyzvednutí)</label>
           <select id="job-from-hospital" onchange="onHospitalSelect('from')" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white mb-1.5 text-xs"></select>
@@ -257,7 +268,6 @@
           <div id="drop-from" class="addr-dropdown hidden"></div>
         </div>
 
-        <!-- KAM -->
         <div class="relative">
           <label class="block text-xs text-slate-400 mb-1">Kam (cíl)</label>
           <select id="job-to-hospital" onchange="onHospitalSelect('to')" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white mb-1.5 text-xs"></select>
@@ -287,9 +297,6 @@
   <div id="toast" class="hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-slate-800 border border-slate-600 text-white text-xs font-bold shadow-2xl no-print"></div>
 
   <script>
-    // =========================================================================
-    // 0. VYKRESLENÍ LOGA ASČR
-    // =========================================================================
     function renderLogos() {
       const tpl = document.getElementById("ascr-logo-tpl");
       if (!tpl) return;
@@ -298,9 +305,6 @@
       });
     }
 
-    // =========================================================================
-    // 1. FIREBASE KONFIGURACE
-    // =========================================================================
     const firebaseConfig = {
       apiKey: "AIzaSyA22ArorEkwx08GDAMCt04jm-H2hvOUJwU",
       authDomain: "ascr-38cb7.firebaseapp.com",
@@ -323,12 +327,9 @@
       console.warn("Firebase init error:", e);
     }
 
-    // =========================================================================
-    // 2. DATA, NEMOCNICE, FOTKY VOZŮ, INTERVAL 30s
-    // =========================================================================
-    const STORAGE_KEY = "ascr_mdt_state_v4";
+    const STORAGE_KEY = "ascr_mdt_state_v5";
     const HOLD_MS = 1500;
-    const GPS_INTERVAL_MS = 30000; // Aktualizace GPS do cloudu každých 30 s
+    const GPS_INTERVAL_MS = 30000;
 
     const CAR_PHOTOS = {
       "KEZ 328": "cropped-Doprava-nem-01.jpg",
@@ -403,7 +404,7 @@
     let lastGpsSent = 0;
     let mapInstance = null;
     let mapMarkers = {};
-    let followedCar = null; // Auto, na které je dispečer připnutý
+    let followedCar = null;
     let pendingOdoAction = null;
     let audioCtx = null;
     let addrTimer = null;
@@ -485,9 +486,6 @@
       }, () => setCloudBadge(false, "Offline / chyba pravidel"));
     }
 
-    // =========================================================================
-    // 3. ZVUKOVÉ TÓNY
-    // =========================================================================
     function getAudioCtx() {
       if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
       if (audioCtx.state === "suspended") audioCtx.resume();
@@ -563,9 +561,6 @@
       if (hdrClock) hdrClock.textContent = timeStr;
     }
 
-    // =========================================================================
-    // 4. PŘIHLÁŠENÍ A ODHLÁŠENÍ
-    // =========================================================================
     function setLoginRole(role) {
       playTone("click");
       loginRole = role;
@@ -636,9 +631,6 @@
       document.getElementById("lgn-pass").value = "";
     }
 
-    // =========================================================================
-    // 5. GPS SLEDOVÁNÍ (POUZE 1× ZA 30 SEKUND)
-    // =========================================================================
     function startGpsTracking(forceNow = false) {
       if (!navigator.geolocation) {
         document.getElementById("hdr-gps-btn").textContent = "GPS ❌";
@@ -652,7 +644,7 @@
         (pos) => {
           if (!session || session.roleView !== "crew") return;
           const now = Date.now();
-          if (now - lastGpsSent < GPS_INTERVAL_MS) return; // Omezí zápis na 1× za 30 s
+          if (now - lastGpsSent < GPS_INTERVAL_MS) return;
           lastGpsSent = now;
 
           const loc = {
@@ -688,9 +680,6 @@
       showToast("Odesílám aktuální GPS polohu… (další za 30 s)");
     }
 
-    // =========================================================================
-    // 6. 1,5s PODRŽENÍ TLAČÍTKA & VRZ MAJÁKY
-    // =========================================================================
     function toggleVrz(car) {
       state.carVrz = state.carVrz || {};
       const next = !state.carVrz[car];
@@ -698,7 +687,7 @@
       playTone(next ? "vrz" : "confirm");
       saveState();
       renderAll();
-      showToast(next ? `🚨 VRZ / MAJÁKY ZAPNUTY (${car})` : `Majáky vypnuty (${car})`);
+      showToast(next ? `🚨 Majáky / VRZ zapnuty (${car})` : `Majáky / VRZ vypnuty (${car})`);
     }
 
     function attachHold(btn, onComplete) {
@@ -726,9 +715,6 @@
       ["pointerup", "pointerleave", "pointercancel"].forEach(ev => btn.addEventListener(ev, cancel));
     }
 
-    // =========================================================================
-    // 7. NAVIGACE A RENDEROVÁNÍ
-    // =========================================================================
     function switchTab(tab) {
       playTone("click");
       activeTab = tab;
@@ -784,7 +770,7 @@
       else if (activeTab === "admin") renderAdmin(box);
     }
 
-    // ---- POSÁDKA: AKTIVNÍ JÍZDA + TLAČÍTKO VRZ ----
+    // ---- POSÁDKA: SAMOSTATNÁ KOLONKA NA MAJÁKY + STATUS + AKTIVNÍ JÍZDA ----
     function renderCrewHome(box) {
       const myCar = session.car;
       const curStatus = state.carStatuses[myCar] || "volny";
@@ -792,16 +778,25 @@
       const activeJob = state.jobs.find(j => j.car === myCar && j.phase !== "done");
 
       let html = `
-        <div class="bg-slate-900 border ${isVrz ? 'vrz-card' : 'border-slate-800'} rounded-2xl p-4 mb-4">
-          <div class="flex items-center justify-between mb-3 gap-2">
-            <div>
-              <h2 class="text-sm font-extrabold text-white">Status vozu ${myCar}</h2>
-              <span class="text-[10px] text-ascr-yellow font-bold">Podrž 1,5 s pro změnu • GPS se posílá každých 30 s</span>
+        <!-- Samostatná kolonka pro zapnutí/vypnutí majáků -->
+        <div class="bg-slate-900 border ${isVrz ? 'vrz-card' : 'border-slate-800'} rounded-2xl p-4 mb-4 flex items-center justify-between gap-3">
+          <div>
+            <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Majáky / VRZ</div>
+            <div class="text-sm font-extrabold ${isVrz ? 'text-sky-300' : 'text-white'} mt-0.5">
+              ${isVrz ? '🚨 Majáky jsou ZAPNUTÉ (viditelné na dispečinku i mapě)' : 'Majáky jsou vypnuté'}
             </div>
-            <button type="button" onclick="toggleVrz('${myCar}')"
-              class="px-3.5 py-2 rounded-xl text-xs font-extrabold border transition shadow-lg ${isVrz ? 'bg-blue-600 border-red-400 text-white animate-pulse' : 'bg-slate-950 border-slate-700 text-slate-300 hover:border-red-500'}">
-              ${isVrz ? '🚨 VRZ ZAPNUTO' : '🚨 Zapnout VRZ'}
-            </button>
+          </div>
+          <button type="button" id="btn-vrz-hold"
+            class="hold-btn shrink-0 px-4 py-3 rounded-xl text-xs font-black border transition shadow-lg ${isVrz ? 'bg-blue-600 border-red-400 text-white' : 'bg-slate-950 border-red-700/80 text-red-300 hover:bg-red-950/50'}">
+            <div class="hold-progress"></div>
+            <span class="relative z-10">${isVrz ? '🛑 VYPNout VRZ (1,5 s)' : '🚨 ZAPNOUT VRZ (1,5 s)'}</span>
+          </button>
+        </div>
+
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 mb-4">
+          <div class="flex items-center justify-between mb-3 gap-2">
+            <h2 class="text-sm font-extrabold text-white">Status vozu ${myCar}</h2>
+            <span class="text-[10px] text-ascr-yellow font-bold">Podrž 1,5 s pro změnu • GPS 30 s</span>
           </div>
           <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
             ${CAR_STATUSES.map(s => `
@@ -874,6 +869,11 @@
 
       box.innerHTML = html;
 
+      const vrzBtn = document.getElementById("btn-vrz-hold");
+      if (vrzBtn) {
+        attachHold(vrzBtn, () => toggleVrz(myCar));
+      }
+
       box.querySelectorAll(".js-status-btn").forEach(btn => {
         attachHold(btn, () => {
           state.carStatuses[myCar] = btn.dataset.status;
@@ -900,7 +900,6 @@
       }
     }
 
-    // ---- PŘEHLED JÍZD ----
     function renderJobsList(box) {
       const list = session.roleView === "crew" ? state.jobs.filter(j => j.car === session.car) : state.jobs;
       box.innerHTML = `
@@ -924,7 +923,6 @@
       `;
     }
 
-    // ---- DISPEČINK (FOTKA VOZU, VRZ, PŘIPNUTÍ NA AUTO, MALÉ AUTÍČKO) ----
     function followCar(car) {
       playTone("click");
       if (followedCar === car) {
@@ -1053,7 +1051,7 @@
     function initMap(showAll) {
       const el = document.getElementById("mdt-map");
       if (!el || typeof L === "undefined") return;
-      if (mapInstance) { mapInstance.remove(); mapInstance = null; mapMarkers = {}; }
+      if (mapInstance) { mapInstance.remove(); mapInstance = null; }
       mapInstance = L.map("mdt-map").setView([49.974, 14.394], 11);
       L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
         attribution: "&copy; OpenStreetMap"
@@ -1101,7 +1099,6 @@
       }
     }
 
-    // ---- STAZKA SEVT 24 003 205 ----
     function renderStazka(box) {
       const today = new Date().toLocaleDateString("cs-CZ");
       const rows = state.jobs.map((j, i) => `
@@ -1126,7 +1123,7 @@
         <div class="print-area bg-white text-black rounded-xl p-5 shadow-xl overflow-x-auto">
           <div class="flex justify-between items-center border-b-2 border-black pb-2 mb-3">
             <div class="flex items-center gap-3">
-              <div class="w-12 h-12 js-logo"></div>
+              <div class="w-14 h-14 js-logo"></div>
               <div>
                 <div class="font-extrabold text-base">ZÁZNAM O PROVOZU ZDRAVOTNICKÉHO VOZIDLA</div>
                 <div class="text-xs">ASČR Praha-západ • U Včely 1442, Praha 5</div>
@@ -1160,7 +1157,6 @@
       renderLogos();
     }
 
-    // ---- CHAT ----
     function renderChat(box) {
       const msgs = state.chat || [];
       box.innerHTML = `
@@ -1205,7 +1201,6 @@
       renderAll();
     }
 
-    // ---- KONTAKTY ----
     function renderContacts(box) {
       const contacts = [
         { title: "Dispečink Zbraslav – veřejnost", desc: "objednávky transportů, pochvaly, stížnosti", nums: ["14444", "14333", "257923003", "603853920"], email: "dispecink@samaritani.cz" },
@@ -1238,7 +1233,6 @@
       `;
     }
 
-    // ---- ADMIN SPRÁVA ÚČTŮ ----
     function renderAdmin(box) {
       box.innerHTML = `
         <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 mb-4">
@@ -1313,9 +1307,6 @@
       renderAll();
     }
 
-    // =========================================================================
-    // 8. MODALY: NOVÁ JÍZDA, NAŠEPTÁVAČ ADRES, TACHOMETR, ŽÁDANKA
-    // =========================================================================
     function populateHospitalSelects() {
       const opts = HOSPITALS.map(h => `<option value="${h.value}">${h.label}</option>`).join("");
       document.getElementById("job-from-hospital").innerHTML = opts;
@@ -1539,9 +1530,6 @@
       reader.readAsDataURL(file);
     }
 
-    // =========================================================================
-    // 9. START APLIKACE
-    // =========================================================================
     renderLogos();
     updateClocks();
     setInterval(updateClocks, 1000);
